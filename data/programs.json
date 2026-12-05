@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1,
+    "name": "Adobe Photoshop",
+    "vendor": "Adobe Inc.",
+    "type": "Графическое ПО"
+  },
+  {
+    "id": 2,
+    "name": "Microsoft Office 365",
+    "vendor": "Microsoft",
+    "type": "Офисное ПО"
+  }
+]
