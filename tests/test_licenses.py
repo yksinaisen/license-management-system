@@ -1,47 +1,59 @@
-"""Тесты модуля licenses."""
-from datetime import date
+"""Сроки, срочность и связи лицензий."""
+from datetime import date, timedelta
 
-from licenses import (
-    add_license,
-    calculate_days_left,
-    check_license_period,
-    get_renewal_urgency,
-    get_licenses_for_user,
-)
+import pytest
 
+from models.licenses import License, add_license, find_license_by_key, get_licenses_for_user
+from models.programs import Program
+from models.users import User
 
-def test_check_license_period_active():
-    assert check_license_period(
-        date(2026, 1, 1), date(2026, 12, 31), date(2026, 6, 15)
-    ) == "Срок действия активен"
+START = date(2026, 1, 1)
+END = date(2026, 12, 31)
 
 
-def test_check_license_period_expired():
-    assert check_license_period(
-        date(2025, 1, 1), date(2025, 12, 31), date(2026, 6, 15)
-    ) == "Срок действия истёк"
+@pytest.fixture
+def lic() -> License:
+    program = Program(1, "Photoshop", "Adobe", "Графика")
+    user = User(1, "Анна", "Дизайн", "Дизайнер")
+    return License(1, program, user, "KEY-1", START, END)
 
 
-def test_get_renewal_urgency_critical():
-    assert "КРИТИЧНО" in get_renewal_urgency(-5)
+@pytest.mark.parametrize("day, expected", [
+    (date(2025, 12, 31), "Срок действия ещё не начался"),
+    (START, "Срок действия активен"),
+    (date(2026, 6, 15), "Срок действия активен"),
+    (END, "Срок действия активен"),
+    (date(2027, 1, 1), "Срок действия истёк"),
+])
+def test_check_license_period(lic: License, day: date, expected: str) -> None:
+    assert lic.check_license_period(day) == expected
 
 
-def test_get_renewal_urgency_warning():
-    assert "ВНИМАНИЕ" in get_renewal_urgency(20)
+@pytest.mark.parametrize("days, expected", [
+    (-5, "КРИТИЧНО"), (0, "истекает сегодня"), (20, "ВНИМАНИЕ"),
+    (30, "ВНИМАНИЕ"), (31, "НОРМА"), (90, "НОРМА"), (91, "OK"), (200, "OK"),
+])
+def test_get_renewal_urgency(lic: License, days: int, expected: str) -> None:
+    assert expected in lic.get_renewal_urgency(END - timedelta(days=days))
 
 
-def test_get_renewal_urgency_ok():
-    assert "OK" in get_renewal_urgency(200)
+def test_calculate_days_left(lic: License) -> None:
+    assert lic.calculate_days_left(date(2026, 12, 5)) == 26
 
 
-def test_calculate_days_left():
-    assert calculate_days_left(date(2026, 12, 31), date(2026, 12, 5)) == 26
+def test_get_licenses_for_user(lic: License) -> None:
+    licenses = [lic]
+    other = User(2, "Иван", "ИТ", "Инженер")
+    office = Program(2, "Word", "Microsoft", "Офис")
+    second = add_license(licenses, office, lic.user, "KEY-2", START, END, 2)
+    add_license(licenses, lic.program, other, "KEY-3", START, END, 3)
+    assert get_licenses_for_user(licenses, 1) == [lic, second]
+    assert find_license_by_key(licenses, "KEY-2") is second
+    assert "Анна" in str(second) and "Word" in str(second)
 
 
-def test_get_licenses_for_user():
-    licenses = []
-    add_license(licenses, 1, 1, "KEY-1", date(2026, 1, 1), date(2026, 12, 31), 1)
-    add_license(licenses, 2, 1, "KEY-2", date(2026, 1, 1), date(2026, 12, 31), 2)
-    add_license(licenses, 1, 2, "KEY-3", date(2026, 1, 1), date(2026, 12, 31), 3)
-    user_licenses = get_licenses_for_user(licenses, 1)
-    assert len(user_licenses) == 2
+def test_invalid_period(lic: License) -> None:
+    licenses: list[License] = []
+    with pytest.raises(ValueError):
+        add_license(licenses, lic.program, lic.user, "KEY", END, START, 1)
+    assert not licenses

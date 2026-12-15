@@ -1,5 +1,8 @@
 """Вспомогательные функции: безопасный ввод данных."""
+from collections.abc import Sequence
 from datetime import date, datetime
+
+from models import License, Program, User
 
 
 def input_int(prompt: str) -> int:
@@ -21,8 +24,8 @@ def input_date(prompt: str) -> date:
             print("Ошибка: введите дату в формате ГГГГ-ММ-ДД (например, 2026-12-31).")
 
 
-def next_id(items: list[dict]) -> int:
+def next_id(items: Sequence[Program | User | License]) -> int:
     """Вернуть следующий свободный идентификатор."""
     if not items:
         return 1
-    return max(item["id"] for item in items) + 1
+    return max(item.id for item in items) + 1
