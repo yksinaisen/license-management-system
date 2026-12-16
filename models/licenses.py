@@ -65,6 +65,10 @@ def add_license(licenses: list[License], program: Program, user: User,
     return license_item
 
 
+def find_license_by_id(licenses: list[License], license_id: int) -> License | None:
+    return next((lic for lic in licenses if lic.id == license_id), None)
+
+
 def find_license_by_key(licenses: list[License], license_key: str) -> License | None:
     return next((lic for lic in licenses if lic.license_key == license_key), None)
 
