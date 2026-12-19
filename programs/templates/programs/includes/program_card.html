@@ -1,0 +1,8 @@
+<article class="card program-card">
+    <div class="card-body">
+        <p class="program-type">{{ program.program_type|default:"Тип не указан" }}</p>
+        <h2 class="h4 card-title">{{ program.name|default:"Без названия" }}</h2>
+        <p class="card-text text-secondary">Разработчик: {{ program.vendor|default:"Не указан" }}</p>
+        <a href="{% url 'programs:detail' program.id %}" class="btn btn-sm btn-outline-primary">Подробнее</a>
+    </div>
+</article>

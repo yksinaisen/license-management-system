@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Программы — Учёт лицензий ПО{% endblock %}
+
+{% block content %}
+    <div class="page-heading">
+        <div><p class="eyebrow">Каталог</p><h1>Программы</h1></div>
+        <span class="count-pill">Всего: {{ programs|length }}</span>
+    </div>
+    <div class="program-grid">
+        {% for program in programs %}
+            {% include "programs/includes/program_card.html" %}
+        {% empty %}
+            <p class="empty-state">Программы не найдены.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

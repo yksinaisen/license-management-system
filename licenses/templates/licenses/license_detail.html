@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}{% if license %}Лицензия № {{ license.item.id }}{% else %}Лицензия не найдена{% endif %} — Учёт лицензий ПО{% endblock %}
+
+{% block content %}
+    {% if license %}
+        <p class="eyebrow">Карточка лицензии</p>
+        <h1>Лицензия № {{ license.item.id }}</h1>
+        <p>{% include "licenses/includes/license_status.html" %}</p>
+        <dl class="detail-grid">
+            <dt>Программа</dt><dd><a href="{% url 'programs:detail' license.item.program.id %}">{{ license.item.program.name }}</a></dd>
+            <dt>Сотрудник</dt><dd>{{ license.item.user.full_name }}<br><span class="text-secondary">{{ license.item.user.position }} · {{ license.item.user.department }}</span></dd>
+            <dt>Ключ</dt><dd><code>••••-{{ license.item.license_key|slice:"-4:" }}</code></dd>
+            <dt>Статус в реестре</dt><dd>{{ license.item.status|default:"Не указан" }}</dd>
+            <dt>Период действия</dt><dd>{{ license.item.start_date|date:"d.m.Y" }} — {{ license.item.end_date|date:"d.m.Y" }}</dd>
+            <dt>{{ license.days_label }}</dt><dd>{{ license.days }}</dd>
+            <dt>Срочность продления</dt><dd>{{ license.urgency }}</dd>
+        </dl>
+    {% else %}
+        <h1 class="text-danger">Лицензия не найдена</h1>
+        <p>Лицензия с указанным идентификатором отсутствует.</p>
+    {% endif %}
+    <a href="{% url 'licenses:list' %}" class="btn btn-outline-secondary">← Все лицензии</a>
+{% endblock %}

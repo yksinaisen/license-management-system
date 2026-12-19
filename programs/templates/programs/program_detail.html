@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}{% if program %}{{ program.name }}{% else %}Программа не найдена{% endif %} — Учёт лицензий ПО{% endblock %}
+
+{% block content %}
+    {% if program %}
+        <p class="eyebrow">Карточка программы</p>
+        <h1>{{ program.name }}</h1>
+        <dl class="detail-grid">
+            <dt>ID</dt><dd>{{ program.id }}</dd>
+            <dt>Разработчик</dt><dd>{{ program.vendor|default:"Не указан" }}</dd>
+            <dt>Тип ПО</dt><dd>{{ program.program_type|default:"Не указан" }}</dd>
+        </dl>
+        <h2 class="h4 mt-4">Выданные лицензии</h2>
+        <ul class="list-group mb-4">
+            {% for license in licenses %}
+                <li class="list-group-item d-flex justify-content-between flex-wrap gap-2">
+                    <a href="{% url 'licenses:detail' license.id %}">Лицензия № {{ license.id }} · {{ license.user.full_name }}</a>
+                    <span>до {{ license.end_date|date:"d.m.Y" }}</span>
+                </li>
+            {% empty %}
+                <li class="list-group-item">Лицензии ещё не выдавались.</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <h1 class="text-danger">Программа не найдена</h1>
+        <p>Программа с указанным идентификатором отсутствует.</p>
+    {% endif %}
+    <a href="{% url 'programs:list' %}" class="btn btn-outline-secondary">← Все программы</a>
+{% endblock %}

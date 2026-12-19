@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Лицензии — Учёт лицензий ПО{% endblock %}
+
+{% block content %}
+    <div class="page-heading">
+        <div><p class="eyebrow">Реестр на {{ today|date:"d.m.Y" }}</p><h1>Лицензии</h1></div>
+        <span class="count-pill">Всего: {{ licenses|length }}</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle license-table">
+            <thead><tr><th>Лицензия и программа</th><th>Сотрудник</th><th>Действует до</th><th>Состояние</th></tr></thead>
+            <tbody>
+                {% for license in licenses %}
+                    <tr>
+                        <th scope="row"><a href="{% url 'licenses:detail' license.item.id %}">№ {{ license.item.id }} · {{ license.item.program.name }}</a></th>
+                        <td>{{ license.item.user.full_name }}</td>
+                        <td>{{ license.item.end_date|date:"d.m.Y" }}</td>
+                        <td>{% include "licenses/includes/license_status.html" %}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="empty-state">Лицензии не найдены.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

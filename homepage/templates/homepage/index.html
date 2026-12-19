@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Главная — Учёт лицензий ПО{% endblock %}
+
+{% block content %}
+    <section class="hero">
+        <p class="eyebrow">Система контроля программного обеспечения</p>
+        <h1 class="display-4 fw-bold">Учёт лицензий ПО</h1>
+        <p class="lead">Просматривайте каталог программ, получателей лицензий и сроки продления.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <a href="{% url 'programs:list' %}" class="btn btn-outline-primary">Каталог программ</a>
+            <a href="{% url 'licenses:list' %}" class="btn btn-primary">Выданные лицензии</a>
+        </div>
+    </section>
+{% endblock %}
